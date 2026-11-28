@@ -21,7 +21,7 @@ export const MyComposition = () => {
     <Composition
       id="MyComp"
       component={MyComponent}
-      durationInFrames={90}
+      durationInFrames={300}
       fps={30}
       width={1280}
       height={720}
@@ -32,6 +32,7 @@ export const MyComposition = () => {
 
 const LOGO_SIZE = 180;
 const MARGIN = 40;
+const FLY_IN_DURATION_FRAMES = 150; // 5s bei 30fps
 
 export const MyComponent: React.FC<Props> = () => {
   const frame = useCurrentFrame();
@@ -40,6 +41,7 @@ export const MyComponent: React.FC<Props> = () => {
   const progress = spring({
     frame,
     fps,
+    durationInFrames: FLY_IN_DURATION_FRAMES,
     config: {
       damping: 14,
       mass: 0.8,
@@ -51,8 +53,12 @@ export const MyComponent: React.FC<Props> = () => {
   const endX = MARGIN;
   const endY = MARGIN;
 
-  const x = interpolate(progress, [0, 1], [startX, endX]);
-  const y = interpolate(progress, [0, 1], [startY, endY]);
+  const x = interpolate(progress, [0, 1], [startX, endX], {
+    extrapolateRight: "clamp",
+  });
+  const y = interpolate(progress, [0, 1], [startY, endY], {
+    extrapolateRight: "clamp",
+  });
 
   return (
     <AbsoluteFill style={{ backgroundColor: "white" }}>

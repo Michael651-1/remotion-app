@@ -10,7 +10,10 @@ import {
   useVideoConfig,
 } from "remotion";
 
-type Props = {};
+type Props = {
+  firma: string;
+  ort: string;
+};
 
 const calculateMetadata: CalculateMetadataFunction<Props> = () => {
   return {};
@@ -26,6 +29,10 @@ export const MyComposition = () => {
       width={1280}
       height={720}
       calculateMetadata={calculateMetadata}
+      defaultProps={{
+        firma: "Musterfirma GmbH",
+        ort: "Musterstadt",
+      }}
     />
   );
 };
@@ -34,7 +41,7 @@ const LOGO_SIZE = 180;
 const MARGIN = 40;
 const FLY_IN_DURATION_FRAMES = 150; // 5s bei 30fps
 
-export const MyComponent: React.FC<Props> = () => {
+export const MyComponent: React.FC<Props> = ({ firma, ort }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
 
@@ -60,6 +67,13 @@ export const MyComponent: React.FC<Props> = () => {
     extrapolateRight: "clamp",
   });
 
+  const textOpacity = interpolate(
+    frame,
+    [FLY_IN_DURATION_FRAMES, FLY_IN_DURATION_FRAMES + 20],
+    [0, 1],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+  );
+
   return (
     <AbsoluteFill style={{ backgroundColor: "white" }}>
       <Img
@@ -72,6 +86,25 @@ export const MyComponent: React.FC<Props> = () => {
           height: LOGO_SIZE,
         }}
       />
+      <AbsoluteFill
+        style={{
+          justifyContent: "center",
+          alignItems: "center",
+          opacity: textOpacity,
+        }}
+      >
+        <div
+          style={{
+            fontFamily: "sans-serif",
+            fontSize: 48,
+            fontWeight: "bold",
+            color: "#0f172a",
+            textAlign: "center",
+          }}
+        >
+          Hallo bei {firma} in {ort} 👋
+        </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
